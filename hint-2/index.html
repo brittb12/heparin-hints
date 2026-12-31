@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heparin Hint #2: Drawing Anti-Xa and PTT</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#042a2b;--teal:#5EB1BF;--ice:#CDEDF6;--orange:#EF7B45;--red:#D84727;--deep:#1b6a78;--paper:#f2fafc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:1.05rem/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+body.hero-bg{background:var(--ice)}
+main{max-width:38rem;margin:auto;padding:1.25rem 1.25rem 3rem}
+.bar{height:.5rem;background:var(--ice);border-radius:1rem;margin:.25rem 0 1.5rem;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+h1{font-size:2.3rem;line-height:1.1;margin:.6rem 0}
+h2{font-size:1.5rem;line-height:1.25;margin:.25rem 0 1rem}
+.tag{display:inline-block;background:var(--orange);color:var(--ink);font-weight:700;border-radius:2rem;padding:.25rem .9rem;margin:0 0 .75rem}
+.hero{text-align:center;padding-top:1rem}
+.disc{width:16rem;height:16rem;max-width:80%;border-radius:50%;background:#fff;margin:0 auto 1rem;display:grid;place-items:center}
+.disc img{height:13.5rem;max-width:90%;object-fit:contain}
+.hero .sub{font-size:1.35rem;color:var(--deep);font-weight:700;margin:.75rem 0 1.5rem}
+.card{background:#fff;border:2px solid var(--ice);border-radius:1rem;padding:1.1rem;margin-bottom:1rem}
+.scenario{background:var(--ice);border-radius:.75rem;padding:.8rem 1rem;margin-bottom:1rem;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+.go{background:var(--orange);color:var(--ink);font-weight:700;border:0;border-radius:.75rem;padding:.9rem 1.6rem;font-size:1.1rem;min-width:11rem;margin-top:.75rem}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:transparent;border:2px solid var(--teal);border-radius:.75rem;padding:.8rem 1.2rem;margin-left:.5rem}
+.opt{display:flex;gap:.75rem;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid var(--teal);border-radius:.75rem;padding:.85rem 1rem;margin:.55rem 0 0}
+.opt:disabled{cursor:default}
+.badge{flex:none;width:2rem;height:2rem;border-radius:50%;border:2px solid var(--teal);display:grid;place-items:center;font-weight:700}
+.opt.picked{background:var(--ice)}
+.opt.picked .badge{background:var(--ink);color:var(--ice);border-color:var(--ink)}
+.opt.right{border-color:var(--deep);background:#e3f6f2}
+.opt.wrong{border-color:var(--red);background:#fdeee9}
+.opt.done{border-color:var(--teal);background:#fff}
+.pill{margin-left:auto;flex:none;font-size:.85rem;font-weight:700;border-radius:2rem;padding:.15rem .7rem}
+.pill.yes{background:var(--orange);color:var(--ink)}
+.pill.no{background:var(--ice);color:var(--ink)}
+.why{border-left:.35rem solid var(--teal);margin:.35rem 0 0 .5rem;padding:.1rem .9rem;background:#fff;border-radius:.4rem}
+.why.right{border-color:var(--deep)}
+.why.wrong{border-color:var(--red)}
+.fb{margin:1rem 0 0;font-weight:700}
+.pic{overflow:auto;border:2px solid var(--ice);border-radius:.75rem;background:#fff}
+.pic img{width:100%;display:block;cursor:zoom-in}
+.pic img.big{width:220%;max-width:none;cursor:zoom-out}
+.zone{border:2px dashed var(--teal);border-radius:1rem;padding:.6rem .8rem .8rem;margin:.75rem 0;min-height:4.5rem;background:#fff}
+.zone.tray{background:var(--paper)}
+.zone.yes{border-color:var(--orange)}
+.zone.armed{border-style:solid}
+.zone.over{background:var(--ice)}
+.zlabel{font-weight:700;margin-bottom:.2rem}
+.zlist:empty::before{content:"Drop here";color:#4d6b6e}
+.buckets{display:grid;gap:.75rem}
+@media(min-width:36rem){.buckets{grid-template-columns:1fr 1fr}}
+.chip{display:flex;gap:.7rem;background:#fff;border:2px solid var(--teal);border-radius:.75rem;padding:.6rem .8rem .6rem 0;margin:.45rem 0;user-select:none;-webkit-user-select:none;cursor:pointer}
+.ctext{flex:1;min-width:0}
+.grip{flex:none;width:3rem;margin:-.6rem 0;display:grid;place-items:center;touch-action:none;cursor:grab;border-right:2px solid var(--ice)}
+.grip::before{content:"";width:.9rem;height:1.5rem;background:radial-gradient(circle,var(--deep) 1.7px,transparent 2.2px) 0 0/.45rem .5rem}
+.chip[aria-disabled=true] .grip{display:none}
+.chip[aria-disabled=true]{padding-left:.8rem;cursor:default}
+.chip.sel{background:var(--ice);border-color:var(--ink);box-shadow:0 0 0 2px var(--orange)}
+.chip.lift{opacity:.35}
+.chip.flag{border-color:var(--red);background:#fdeee9}
+.chip .why{border:0;margin:.35rem 0 0;padding:0;background:none;font-size:.95rem}
+.tip{background:var(--ice);border:2px solid var(--teal);border-radius:1rem;padding:.8rem 1rem;margin-top:1rem}
+ol.order{padding-left:1.4rem}
+ol.order li{margin:.4rem 0}
+iframe,.vid{width:100%;aspect-ratio:16/9;border:0;border-radius:.75rem;background:var(--ink)}
+.vid{display:grid;place-items:center;color:var(--ice);text-align:center;padding:1rem}
+.vert{aspect-ratio:9/16;max-width:22rem;margin-left:auto;margin-right:auto}
+iframe.vert{display:block}
+.sc{font-size:3rem;font-weight:700;color:var(--deep);margin:.5rem 0}
+a.go{display:inline-block;text-decoration:none}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<div class="bar" id="bar"><i id="fill"></i></div>
+<div id="app"></div>
+</main>
+<script>
+/* ===== EDIT THIS PART ===== */
+const FORM_URL = "https://forms.cloud.microsoft/r/V2fxVwdi4M";   // Microsoft Forms link for name and unit. "" hides it.
+const FORM_EMBED = "https://forms.cloud.microsoft/r/V2fxVwdi4M?embed=true";   // Optional: the src="..." address from the form's Embed code. Shows the form right on the finish screen.
+const VIDEO_ID = "PFV94Wb4Jxw";   // YouTube code after v= in your unlisted link
+const VIDEO_SHAPE = "landscape";   // "landscape" or "vertical"
+const PRE = {
+  question: "What is the most preferred way to draw labs?",
+  // Listed in the CORRECT order. The page shuffles them for the learner.
+  items: [
+    "Peripheral draw from the opposite arm of the heparin infusion",
+    "Peripheral draw from the same arm",
+    "Through a different CVAD lumen as the heparin infusion",
+    "Through the same CVAD lumen as the heparin infusion"
+  ],
+  why: "Even a tiny amount of heparin can falsely elevate anti-Xa or PTT by a large amount.",
+  never: 3,   // the item number (0 is first) that gets a red X
+  neverNote: "This method is never recommended."
+};
+// Each answer has its own rationale. "correct" is the answer number (0 is the first).
+// For a sorting question, set sort:true, yesLabel, noLabel, and make correct the list of answers that go in the first box, like [1,2].
+const CASES = [
+  {scenario: "Your patient has a heparin infusion running in the right arm.",
+   question: "Where is the best place to draw the anti-Xa?",
+   answers: [
+     {t:"From the right arm, below the infusion site", why:"This is a totally okay option, but the left arm is preferred if possible."},
+     {t:"From the left arm", why:"The arm opposite the infusion is the preferred spot, because it keeps your sample away from the heparin."},
+     {t:"From the right arm, above the infusion site", why:"If you can't draw from the left arm, the right arm is okay, but the draw should be below (distal to) the infusion site."}
+   ], correct: 1},
+  {scenario: "Your patient has a single lumen CVAD, and the heparin is infusing through it.",
+   question: "How do you draw the anti-Xa or PTT?",
+   answers: [
+     {t:"Peripheral draw", why:"A peripheral draw keeps your sample away from the heparin line. This is the way to go with a single lumen CVAD."},
+     {t:"Pause the heparin and draw from the CVAD", why:"Drawing an anti-Xa or PTT from a single lumen CVAD with heparin running through it is never recommended. The risk of contamination is too high, even if the infusion is paused."},
+     {t:"Draw from the CVAD without pausing the heparin", why:"Drawing an anti-Xa or PTT from a single lumen CVAD with heparin running through it is never recommended. The risk of contamination is too high."}
+   ], correct: 0,
+   tip: "If a patient has a single lumen CVAD, another option is to place a peripheral line and move the heparin infusion to it. That leaves the CVAD free for blood draws."},
+  {sort: true, yesLabel: "Pause needed", noLabel: "No pause needed",
+   scenario: "Your patient is on a heparin infusion.",
+   question: "When is a 5 minute pause needed before drawing the anti-Xa or PTT?",
+   answers: [
+     {t:"Peripheral draw from the opposite arm of the heparin infusion", why:"There is no risk of heparin contamination."},
+     {t:"Peripheral draw from the same arm, distal to the infusion site", why:"There is a risk of heparin contamination."},
+     {t:"CVAD draw from the most proximal lumen while the heparin infusion runs through the distal lumen", why:"There is a risk of heparin contamination."},
+     {t:"CVAD draw while the heparin infuses through a peripheral line", why:"There is a risk of heparin contamination."}
+   ], correct: [1,2,3]},
+  {tag: "Throwback to Heparin Hint #1",
+   scenario: "Here is a heparin order.",
+   image: "heparin-order.png",
+   imageAlt: "Screenshot of a heparin infusion order. The admin instructions list a starting dose, a dosing table, and the administration details.",
+   question: "What is the starting dose of this heparin order?",
+   answers: [
+     {t:"18 units/kg/hour", why:"The starting dose is in the order's admin instructions."},
+     {t:"25 units/kg/hour", why:"That is the dose entered in the administration details, not the starting dose in the order."},
+     {t:"35 units/kg/hour", why:"That is the top of the ordered dose range, not the starting dose."}
+   ], correct: 0}
+];
+/* ===== END EDIT ===== */
+
+const steps = ["title","pre","video",...CASES.map((_,i)=>i),"end"];
+let at = 0, score = 0;
+const app = document.getElementById("app");
+const $ = (t, p, parent) => { const n = Object.assign(document.createElement(t), p||{}); if (parent) parent.appendChild(n); return n; };
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+
+function next(){ at++; show(); }
+function show(){
+  app.innerHTML = "";
+  const s = steps[at];
+  document.body.classList.toggle("hero-bg", s==="title" || s==="end");
+  document.getElementById("fill").style.width = (at/(steps.length-1)*100)+"%";
+  document.getElementById("bar").style.visibility = s==="title" ? "hidden" : "visible";
+  ({title, pre, video, end}[s] || (()=>caseQ(s)))();
+  const h = app.querySelector("h1,h2"); if (h){ h.tabIndex=-1; h.focus({preventScroll:true}); }
+  window.scrollTo(0,0);
+}
+function goBtn(label, fn, parent){ return $("button",{className:"go",textContent:label,onclick:fn},parent||app); }
+function dottie(parent, small){
+  const d = $("div",{className:"disc"},parent);
+  if (small) d.style.cssText = "width:10rem;height:10rem";
+  const img = $("img",{src:"dottie.png",alt:"Dottie, a smiling blood drop mascot in a lab tube"},d);
+  if (small) img.style.height = "8rem";
+}
+
+function title(){
+  const d = $("div",{className:"hero"},app);
+  dottie(d);
+  $("div",{className:"tag",textContent:"Heparin Hint #2"},d);
+  $("h1",{textContent:"Drawing Anti-Xa and PTT"},d);
+  $("p",{className:"sub",textContent:"What's the best way to draw labs?"},d);
+  goBtn("Let's find out", next, d);
+}
+
+function pre(){
+  $("h2",{textContent:PRE.question},app);
+  $("p",{textContent:"Tap the options in order, from most preferred to least preferred. Tap a choice again to take it back. This one is just to see where you're starting."},app);
+  const box = $("div",{},app), tools = $("div",{},app);
+  const ranked = [], btns = [];
+  const check = goBtn("Check my ranking", reveal, tools); check.disabled = true;
+  $("button",{className:"ghost",textContent:"Start over",onclick:()=>{ranked.length=0;paint();}},tools);
+  shuffle(PRE.items).forEach(t=>{
+    const b = $("button",{className:"opt",type:"button"},box);
+    const badge = $("span",{className:"badge"},b); $("span",{textContent:t},b);
+    b.onclick = () => { const i = ranked.indexOf(t); if (i < 0) ranked.push(t); else ranked.splice(i, 1); paint(); };
+    btns.push({b,badge,t});
+  });
+  function paint(){
+    btns.forEach(({b,badge,t})=>{ const i=ranked.indexOf(t); badge.textContent = i<0 ? "" : i+1; b.classList.toggle("picked", i>=0); });
+    check.disabled = ranked.length !== PRE.items.length;
+  }
+  function reveal(){
+    box.remove(); tools.remove();
+    const hits = ranked.filter((t,i)=>t===PRE.items[i]).length, all = hits===PRE.items.length;
+    const c = $("div",{className:"card"},app);
+    $("p",{innerHTML:"<b>"+(all ? "Great! You got the order right, but let's reinforce this knowledge." : "You placed "+hits+" of "+PRE.items.length+" in the right spot.")+"</b> Here is the preferred order:"},c);
+    const ol = $("ol",{className:"order"},c);
+    PRE.items.forEach((t,n)=>{
+      const li = $("li",{textContent:t},ol);
+      if (n===PRE.never) {
+        $("span",{textContent:" ✗",style:"color:var(--red);font-weight:700"},li).setAttribute("aria-hidden","true");
+        $("small",{textContent:PRE.neverNote,style:"display:block;color:var(--red)"},li);
+      }
+    });
+    $("p",{textContent:PRE.why+" Watch the next video to see why."},c);
+    goBtn("Watch the Heparin Hint", next);
+  }
+}
+
+function video(){
+  $("h2",{textContent:"Watch the quick Heparin Hint"},app);
+  if (VIDEO_ID) $("iframe",{className:VIDEO_SHAPE==="vertical"?"vert":"",src:"https://www.youtube-nocookie.com/embed/"+VIDEO_ID+"?playsinline=1",title:"Heparin Hint #2 video",allowFullscreen:true,allow:"encrypted-media; picture-in-picture",referrerPolicy:"strict-origin-when-cross-origin"},app);
+  else $("div",{className:"vid "+(VIDEO_SHAPE==="vertical"?"vert":""),textContent:"Your video goes here. Add the YouTube code at the top of the file."},app);
+  $("p",{textContent:"Next up: three quick questions."},app);
+  goBtn("Go to the questions", next);
+}
+
+function caseQ(i){
+  const q = CASES[i], want = [].concat(q.correct);
+  let tries = 0, locked = false;
+  $("p",{textContent:q.tag || ("Question "+(i+1)+" of "+CASES.filter(c=>!c.tag).length),className:"tag"},app);
+  $("div",{className:"scenario",textContent:q.scenario},app);
+  if (q.image) {
+    const pic = $("div",{className:"pic"},app);
+    const img = $("img",{src:q.image,alt:q.imageAlt||"Image for this question. Tap to zoom."},pic);
+    img.onclick = () => img.classList.toggle("big");
+    $("p",{textContent:"Tap the picture to zoom.",style:"font-size:.9rem;margin:.25rem 0 1rem"},app);
+  }
+  $("h2",{textContent:q.question},app);
+  const box = $("div",{},app), fb = $("div",{className:"fb"},app), act = $("div",{},app);
+  fb.setAttribute("aria-live","polite");
+  if (q.sort) return sortUI(q, i, box, fb, act);
+  const rows = q.answers.map((a,n)=>{
+    const wrap = $("div",{},box);
+    const b = $("button",{className:"opt",type:"button",textContent:a.t},wrap);
+    const note = $("div",{},wrap);
+    return {a,n,b,note,picked:false,dead:false};
+  });
+  const mark = (r, ok, showWhy) => {
+    r.b.classList.remove("picked"); r.b.classList.add(ok?"right":"wrong");
+    r.b.textContent = (ok?"✓ ":"✗ ") + r.a.t;
+    if (showWhy) { r.note.innerHTML = ""; $("div",{className:"why "+(ok?"right":"wrong"),textContent:r.a.why},r.note); }
+  };
+  const finish = () => {
+    locked = true; rows.forEach(r=>r.b.disabled=true);
+    if (tries===1) score++;
+    fb.textContent = "Correct.";
+    if (q.tip) $("div",{className:"tip",innerHTML:"<b>Tip:</b> "},act).append(q.tip);
+    goBtn(i===CASES.length-1?"See my results":"Next question", next, act);
+  };
+  const explain = (r, wrongPick) => {
+    const yes = want.includes(r.n);
+    r.b.classList.remove("picked"); r.b.classList.add(wrongPick ? "wrong" : "done");
+    r.b.textContent = r.a.t;
+    $("span",{className:"pill "+(yes?"yes":"no"),textContent:yes?q.yesLabel:q.noLabel},r.b);
+    r.note.innerHTML = ""; $("div",{className:"why",textContent:r.a.why},r.note);
+  };
+  if (!q.multi) {
+    rows.forEach(r=>r.b.onclick=()=>{
+      if (locked || r.dead) return;
+      tries++;
+      const ok = want.includes(r.n);
+      mark(r, ok, true);
+      if (ok) finish();
+      else { r.dead = true; r.b.disabled = true; fb.textContent = "Not this one. Tap another answer to see why it works or doesn't."; }
+    });
+  } else {
+    const check = goBtn("Check my answers", () => {
+      tries++;
+      const pickedRows = rows.filter(r=>r.picked);
+      const bad = pickedRows.filter(r=>!want.includes(r.n));
+      const good = pickedRows.filter(r=>want.includes(r.n));
+      if (bad.length===0 && good.length===want.length) {
+        rows.forEach(r=>explain(r, false));
+        finish(); check.remove(); return;
+      }
+      bad.forEach(r=>{ r.picked=false; r.dead=true; r.b.disabled=true; explain(r,true); });
+      fb.textContent = bad.length ? "Not quite. Read the rationale and try again." : "You're on the right track, but at least one more applies.";
+      check.disabled = rows.every(r=>!r.picked);
+    }, act);
+    check.disabled = true;
+    rows.forEach(r=>r.b.onclick=()=>{
+      if (locked || r.dead) return;
+      r.picked = !r.picked; r.b.classList.toggle("picked", r.picked);
+      check.disabled = rows.every(x=>!x.picked);
+    });
+  }
+}
+
+function sortUI(q, i, box, fb, act){
+  const want = [].concat(q.correct), n = q.answers.length;
+  let tries = 0, sel = null, locked = false;
+  const place = q.answers.map(()=>"tray"), chips = [];
+  $("p",{textContent:"Drag each one by its dots into a box. Or tap an item, then tap a box."},box);
+  const mk = (name, label, parent) => {
+    const z = $("div",{className:"zone "+name,tabIndex:0},parent);
+    z.dataset.zone = name; z.setAttribute("aria-label", label);
+    $("div",{className:"zlabel",textContent:label},z);
+    z.list = $("div",{className:"zlist"},z);
+    z.onclick = () => moveTo(name);
+    z.onkeydown = e => { if (e.key==="Enter") { e.preventDefault(); moveTo(name); } };
+    return z;
+  };
+  const tray = mk("tray","Items to sort",box);
+  const bk = $("div",{className:"buckets"},box);
+  const zones = {tray, yes: mk("yes",q.yesLabel,bk), no: mk("no",q.noLabel,bk)};
+  const check = goBtn("Check my answers", checkIt, act); check.disabled = true;
+
+  function paint(){
+    Object.values(zones).forEach(z=>z.classList.toggle("armed", sel!==null));
+    chips.forEach((c,k)=>{ zones[place[k]].list.appendChild(c); c.classList.toggle("sel", sel===k); });
+    check.disabled = locked || place.some(p=>p==="tray");
+  }
+  function moveTo(name){
+    if (locked || sel===null) return;
+    const c = chips[sel]; place[sel] = name; clearNote(c); sel = null; paint();
+  }
+  function clearNote(c){ c.classList.remove("flag"); const w = c.querySelector(".why"); if (w) w.remove(); }
+  function note(c, k){
+    clearNote(c);
+    const yes = want.includes(k);
+    const w = $("div",{className:"why"},c.querySelector(".ctext"));
+    $("b",{textContent:(yes?q.yesLabel:q.noLabel)+". "},w); w.append(q.answers[k].why);
+  }
+
+  shuffle(q.answers.map((a,k)=>k)).forEach(k=>{
+    const c = $("div",{className:"chip",tabIndex:0},tray.list);
+    c.setAttribute("role","button"); chips[k] = c;
+    const grip = $("span",{className:"grip"},c); grip.setAttribute("aria-hidden","true");
+    $("div",{className:"ctext",textContent:q.answers[k].t},c);
+    const toggle = () => { if (!locked) { sel = sel===k ? null : k; paint(); } };
+    c.onclick = e => { e.stopPropagation(); toggle(); };
+    c.onkeydown = e => { if (e.key==="Enter"||e.key===" ") { e.preventDefault(); toggle(); } };
+    // Dragging starts only from the dotted grip, so the rest of the card scrolls normally.
+    let start = null, ghost = null, moved = false, over = null, timer = null, last = null;
+    const hover = (x, y) => {
+      const el = document.elementFromPoint ? document.elementFromPoint(x, y) : null;
+      const zz = el && el.closest ? el.closest(".zone") : null;
+      if (over && over!==zz) over.classList.remove("over");
+      over = zz; if (over) over.classList.add("over");
+    };
+    const done = () => {
+      if (ghost) ghost.remove(); ghost = null; start = null; last = null;
+      clearInterval(timer); timer = null;
+      c.classList.remove("lift"); if (over) over.classList.remove("over"); over = null;
+    };
+    grip.onclick = e => e.stopPropagation();
+    grip.addEventListener("pointerdown", e => {
+      if (locked) return;
+      start = {x:e.clientX, y:e.clientY}; moved = false;
+      if (grip.setPointerCapture) grip.setPointerCapture(e.pointerId);
+    });
+    grip.addEventListener("pointermove", e => {
+      if (!start) return;
+      last = {x:e.clientX, y:e.clientY};
+      if (!moved && Math.hypot(e.clientX-start.x, e.clientY-start.y) < 8) return;
+      if (!moved) {
+        moved = true; ghost = c.cloneNode(true); c.classList.add("lift");
+        ghost.style.cssText = "position:fixed;z-index:20;pointer-events:none;width:"+c.offsetWidth+"px;opacity:.92;margin:0";
+        document.body.appendChild(ghost);
+        // Scroll the page by itself when the item is held near the top or bottom of the screen.
+        timer = setInterval(() => {
+          if (!last) return;
+          const dy = last.y < 90 ? -14 : last.y > window.innerHeight-90 ? 14 : 0;
+          if (dy) { window.scrollBy(0, dy); hover(last.x, last.y); }
+        }, 16);
+      }
+      ghost.style.left = (e.clientX - c.offsetWidth/2)+"px"; ghost.style.top = (e.clientY - 24)+"px";
+      hover(e.clientX, e.clientY);
+    });
+    grip.addEventListener("pointerup", () => {
+      if (!start) return;
+      if (moved) {
+        const z = over;
+        if (z) { place[k] = z.dataset.zone; clearNote(c); sel = null; }
+        done(); paint();
+      } else { done(); toggle(); }
+    });
+    grip.addEventListener("pointercancel", done);
+  });
+
+  function checkIt(){
+    tries++;
+    const wrong = chips.map((c,k)=>k).filter(k => (place[k]==="yes") !== want.includes(k));
+    if (!wrong.length) {
+      locked = true; sel = null;
+      chips.forEach((c,k)=>{ note(c,k); c.style.cursor = "default"; c.setAttribute("aria-disabled","true"); });
+      paint(); check.remove();
+      if (tries===1) score++;
+      fb.textContent = "Correct.";
+      goBtn(i===CASES.length-1?"See my results":"Next question", next, act);
+      return;
+    }
+    chips.forEach((c,k)=>{ if (wrong.includes(k)) { note(c,k); c.classList.add("flag"); } else clearNote(c); });
+    fb.textContent = "Not quite. The red ones are in the wrong box. Read why, then move them.";
+  }
+  paint();
+}
+
+function end(){
+  const d = $("div",{className:"hero"},app);
+  dottie(d, true);
+  $("h1",{textContent:"Nice work"},d);
+  $("div",{className:"sc",textContent:score+" of "+CASES.length},d);
+  $("p",{textContent:"correct on the first try"},d);
+  if (FORM_EMBED) {
+    $("p",{textContent:"Last step: record your completion."},d);
+    $("iframe",{src:FORM_EMBED,title:"Enter your name and unit",style:"width:100%;min-height:30rem;height:70vh;background:#fff;margin-bottom:1rem"},d);
+  } else if (FORM_URL) { $("p",{textContent:"Last step: record your completion."},d); $("a",{className:"go",href:FORM_URL,target:"_blank",rel:"noopener",textContent:"Enter name and unit"},d); }
+  $("p",{textContent:"See you at Heparin Hint #3!"},d);
+}
+show();
+</script>
+</body>
+</html>
